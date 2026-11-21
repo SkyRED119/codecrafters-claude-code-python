@@ -45,13 +45,13 @@ def main():
 
     print(chat.choices[0].message.content)
 
-    tool_call = chat.choices[0].message.tool_calls[0]
-    func_name = tool_call.function.name
-    func_args = json.loads(tool_call.function.arguments)
+    for tool_call in chat.choices[0].message.tool_calls or []:
+        func_name = tool_call.function.name
+        func_args = json.loads(tool_call.function.arguments)
 
-    if (func_name == "Read"):
-        with open (func_args["path"], "r", encoding="utf-8") as file:
-            print(file.read())
+        if (func_name == "Read"):
+            with open (func_args["path"]) as file:
+                print(file.read())
 
 
 

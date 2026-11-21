@@ -49,7 +49,7 @@ def main():
         func_name = tool_call.function.name
         func_args = json.loads(tool_call.function.arguments)
 
-        if (func_name == "Read"):
+        if func_name == "Read":
             with open (func_args["path"]) as file:
                 print(file.read())
 

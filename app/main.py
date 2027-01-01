@@ -41,21 +41,24 @@ def main():
                 }]
         )
 
-        messages.append(chat.choices[0].message)
+        response = chat.choices[0].message
+        messages.append([{"role": response.role, "content": response.content}])
+
+        if response.tool_calls:
+            for tool_call in response.tool_calls:
+                messages.append([{"role": response.role, "tool_calls": tool_call}])
 
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
 
         if chat.choices[0].finish_reason == "stop":
-            stop = True
             break
 
-        if chat.choices[0].message.content:
-            print(chat.choices[0].message.content)
-            stop = True
+        if response.content:
+            print(response.content)
             break
 
-        for tool_call in chat.choices[0].message.tool_calls or []:
+        for tool_call in response.tool_calls or []:
             func_name = tool_call.function.name
             func_args = json.loads(tool_call.function.arguments)
 

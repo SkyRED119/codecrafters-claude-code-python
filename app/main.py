@@ -41,15 +41,18 @@ def main():
                 }]
         )
 
-        response = chat.choices[0].message
-        messages.append([{"role": response.role, "content": response.content}])
-
-        if response.tool_calls:
-            for tool_call in response.tool_calls:
-                messages.append([{"role": response.role, "tool_calls": tool_call}])
-
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
+
+        response = chat.choices[0].message
+
+        message_dictionary = {"role": response.role, "content": response.content}
+
+        if hasattr(response, "tool_calls") and response.tool_calls:
+            for tool_call in response.tool_calls:
+                message_dictionary["tool_calls"] = [tool_call]
+        
+        messages.append(message_dictionary)
 
         if chat.choices[0].finish_reason == "stop":
             break

@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 
 from openai import OpenAI
 
@@ -117,7 +118,7 @@ def tools(func_name, func_args):
         with open (func_args["file_path"], "w") as file:
             return file.write(func_args["content"])
     if func_name == "Bash":
-        return os.system(func_args["command"])
+        return subprocess.run(func_args["command"], shell=True, capture_output=True, text=True)
 
 
 if __name__ == "__main__":

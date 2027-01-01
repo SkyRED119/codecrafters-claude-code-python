@@ -12,7 +12,7 @@ TOOLS = [
                 {
                     "type":"function", 
                     "function": {  
-                        "name":"READ", 
+                        "name":"Read", 
                         "description":"Read a file from the filesystem", 
                         "parameters": {
                                 "type":"object",
@@ -20,7 +20,29 @@ TOOLS = [
                                     "path": {"type":"string"}
                                     },
                                     "required":["path"]}},
-                }]
+                }, 
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Write",
+                        "description": "Write content to a file",
+                        "parameters": {
+                        "type": "object",
+                        "required": ["file_path", "content"],
+                        "properties": {
+                            "file_path": {
+                            "type": "string",
+                            "description": "The path of the file to write to"
+                            },
+                            "content": {
+                            "type": "string",
+                            "description": "The content to write to the file"
+                            }
+                        }
+                        }
+                    }
+                    }
+                ]
 
 def main():
     p = argparse.ArgumentParser()
@@ -71,9 +93,13 @@ def main():
 
 
 def tools(func_name, func_args):
-    if func_name == "READ":
+    if func_name == "Read":
         with open (func_args["path"]) as file:
             return file.read()
+    if func_name == "Write":
+        with open (func_args["path"], "w") as file:
+            return file.write(func_args["content"])
+    
 
 
 

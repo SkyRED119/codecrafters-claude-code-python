@@ -7,7 +7,20 @@ from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
-
+MODEL = "anthropic/claude-haiku-4.5"
+TOOLS = [
+                {
+                    "type":"function", 
+                    "function": {  
+                        "name":"READ", 
+                        "description":"Read a file from the filesystem", 
+                        "parameters": {
+                                "type":"object",
+                                "properties": {
+                                    "path": {"type":"string"}
+                                    },
+                                    "required":["path"]}},
+                }]
 
 def main():
     p = argparse.ArgumentParser()
@@ -24,21 +37,9 @@ def main():
 
     while(not stop):
         chat = client.chat.completions.create(
-            model="anthropic/claude-haiku-4.5",
+            model=MODEL,
             messages=messages,
-            tools=[
-                {
-                    "type":"function", 
-                    "function": {  
-                        "name":"READ", 
-                        "description":"Read a file from the filesystem", 
-                        "parameters": {
-                                "type":"object",
-                                "properties": {
-                                    "path": {"type":"string"}
-                                    },
-                                    "required":["path"]}},
-                }]
+            tools=TOOLS
         )
 
         if not chat.choices or len(chat.choices) == 0:
@@ -46,22 +47,14 @@ def main():
 
         response = chat.choices[0].message
 
-        message_dictionary = {"role": response.role, "content": response.content}
-
-        if hasattr(response, "tool_calls") and response.tool_calls:
-            for tool_call in response.tool_calls:
-                message_dictionary["tool_calls"] = [tool_call]
+        if not response.tool_calls:
+            if response.content:
+                print(response.content)
+            return
         
-        messages.append(message_dictionary)
+        messages.append(response)
 
-        if chat.choices[0].finish_reason == "stop":
-            break
-
-        if not message_dictionary.get("tool_calls"):
-            print(response.content)
-            break
-
-        for tool_call in message_dictionary.get("tool_calls"):
+        for tool_call in response.tool_calls:
             func_name = tool_call.function.name
             func_args = json.loads(tool_call.function.arguments)
 
@@ -70,7 +63,7 @@ def main():
             messages.append(
                 {
                     "role": "tool",
-                    "tool_call_id": tool_call["id"],
+                    "tool_call_id": tool_call.id,
                     "content": str(result)
                 }
             )

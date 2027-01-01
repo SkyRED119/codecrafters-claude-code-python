@@ -57,7 +57,7 @@ def main():
         if chat.choices[0].finish_reason == "stop":
             break
 
-        if not response.tool_calls and response.content:
+        if not message_dictionary.get("tool_calls"):
             print(response.content)
             break
 

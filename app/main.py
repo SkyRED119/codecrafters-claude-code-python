@@ -9,40 +9,57 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 MODEL = "anthropic/claude-haiku-4.5"
 TOOLS = [
-                {
-                    "type":"function", 
-                    "function": {  
-                        "name":"Read", 
-                        "description":"Read a file from the filesystem", 
-                        "parameters": {
-                                "type":"object",
-                                "properties": {
-                                    "path": {"type":"string"}
-                                    },
-                                    "required":["path"]}},
-                }, 
-                {
-                    "type": "function",
-                    "function": {
-                        "name": "Write",
-                        "description": "Write content to a file",
-                        "parameters": {
-                        "type": "object",
-                        "required": ["file_path", "content"],
-                        "properties": {
-                            "file_path": {
-                            "type": "string",
-                            "description": "The path of the file to write to"
-                            },
-                            "content": {
-                            "type": "string",
-                            "description": "The content to write to the file"
-                            }
-                        }
+            {
+                "type":"function", 
+                "function": {  
+                    "name":"Read", 
+                    "description":"Read a file from the filesystem", 
+                    "parameters": {
+                            "type":"object",
+                            "properties": {
+                                "path": {"type":"string"}
+                                },
+                                "required":["path"]}},
+            }, 
+            {
+                "type": "function",
+                "function": {
+                    "name": "Write",
+                    "description": "Write content to a file",
+                    "parameters": {
+                    "type": "object",
+                    "required": ["file_path", "content"],
+                    "properties": {
+                        "file_path": {
+                        "type": "string",
+                        "description": "The path of the file to write to"
+                        },
+                        "content": {
+                        "type": "string",
+                        "description": "The content to write to the file"
                         }
                     }
                     }
-                ]
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                    "type": "object",
+                    "required": ["command"],
+                    "properties": {
+                        "command": {
+                        "type": "string",
+                        "description": "The command to execute"
+                        }
+                    }
+                    }
+                }
+            }
+        ]
 
 def main():
     p = argparse.ArgumentParser()
@@ -99,8 +116,8 @@ def tools(func_name, func_args):
     if func_name == "Write":
         with open (func_args["file_path"], "w") as file:
             return file.write(func_args["content"])
-    
-
+    if func_name == "Bash":
+        return os.system(func_args["command"])
 
 
 if __name__ == "__main__":

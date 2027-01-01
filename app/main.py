@@ -57,7 +57,7 @@ def main():
         if chat.choices[0].finish_reason == "stop":
             break
 
-        if response.content:
+        if not response.tool_calls:
             print(response.content)
             break
 

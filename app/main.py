@@ -97,7 +97,7 @@ def tools(func_name, func_args):
         with open (func_args["path"]) as file:
             return file.read()
     if func_name == "Write":
-        with open (func_args["path"], "w") as file:
+        with open (func_args["file_path"], "w") as file:
             return file.write(func_args["content"])
     
 

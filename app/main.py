@@ -61,7 +61,7 @@ def main():
             print(response.content)
             break
 
-        for tool_call in response.tool_calls or []:
+        for tool_call in message_dictionary.get("tool_calls"):
             func_name = tool_call.function.name
             func_args = json.loads(tool_call.function.arguments)
 
